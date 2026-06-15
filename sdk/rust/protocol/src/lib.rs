@@ -1,33 +1,49 @@
 //! Lazer type definitions and utilities.
+//!
+//! Without the default `full` feature, only the minimal wire-format subset is
+//! compiled: [`message`], [`payload`], and their sibling types ([`price`],
+//! [`rate`], [`time`], [`market_session`]).
 
 /// Types describing Lazer HTTP and WebSocket APIs.
+#[cfg(feature = "full")]
 pub mod api;
 /// Binary delivery format for WebSocket.
+#[cfg(feature = "full")]
 pub mod binary_update;
+#[cfg(feature = "full")]
 mod dynamic_value;
+#[cfg(feature = "full")]
 mod exchange_enums;
+#[cfg(feature = "full")]
 mod feed_kind;
+#[cfg(feature = "full")]
 pub mod hermes;
 /// Lazer Agent JSON-RPC API.
+#[cfg(feature = "full")]
 pub mod jrpc;
+/// Market session of a price feed.
+pub mod market_session;
 /// Types describing Lazer's verifiable messages containing signature and payload.
 pub mod message;
 /// Types describing Lazer's message payload.
 pub mod payload;
 mod price;
 /// Legacy Websocket API for publishers.
+#[cfg(feature = "full")]
 pub mod publisher;
 mod rate;
+#[cfg(feature = "full")]
 mod serde_price_as_i64;
+#[cfg(feature = "full")]
 mod serde_str;
+#[cfg(feature = "full")]
 mod symbol_state;
 /// Lazer's types for time representation.
 pub mod time;
 
-use {
-    protobuf::MessageFull,
-    serde::{Deserialize, Serialize},
-};
+#[cfg(feature = "full")]
+use protobuf::MessageFull;
+use serde::{Deserialize, Serialize};
 
 use {
     derive_more::{From, Into},
@@ -35,11 +51,15 @@ use {
 };
 
 pub use crate::{
+    market_session::MarketSession,
+    price::{Price, PriceError},
+    rate::{Rate, RateError},
+};
+#[cfg(feature = "full")]
+pub use crate::{
     dynamic_value::DynamicValue,
     exchange_enums::{ExchangeAssetClass, ExchangeAssetSector, ExchangeAssetSubclass},
     feed_kind::FeedKind,
-    price::{Price, PriceError},
-    rate::{Rate, RateError},
     symbol_state::SymbolState,
 };
 
@@ -179,6 +199,7 @@ impl ExponentFactor {
     }
 }
 
+#[cfg(feature = "full")]
 pub fn parse_proto_json<M: MessageFull>(
     json: &str,
 ) -> Result<M, protobuf_json_mapping::ParseError> {
@@ -191,6 +212,7 @@ pub fn parse_proto_json<M: MessageFull>(
     )
 }
 
+#[cfg(feature = "full")]
 #[test]
 fn magics_in_big_endian() {
     use crate::{
@@ -228,6 +250,7 @@ fn magics_in_big_endian() {
     }
 }
 
+#[cfg(feature = "full")]
 #[test]
 fn parse_proto_json_works() {
     use protobuf::descriptor::descriptor_proto::ExtensionRange;

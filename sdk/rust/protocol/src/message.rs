@@ -1,12 +1,13 @@
 use {
     self::format_magics_le::{EVM_FORMAT_MAGIC, SOLANA_FORMAT_MAGIC},
-    crate::api::ParsedPayload,
     anyhow::{bail, Context},
     byteorder::{ByteOrder, ReadBytesExt, WriteBytesExt, BE, LE},
     derive_more::From,
-    format_magics_le::{JSON_FORMAT_MAGIC, LE_ECDSA_FORMAT_MAGIC, LE_UNSIGNED_FORMAT_MAGIC},
+    format_magics_le::{LE_ECDSA_FORMAT_MAGIC, LE_UNSIGNED_FORMAT_MAGIC},
     std::io::{Cursor, Read, Write},
 };
+#[cfg(feature = "full")]
+use {crate::api::ParsedPayload, format_magics_le::JSON_FORMAT_MAGIC};
 
 /// Constants containing first bytes (LE) of a price update.
 pub mod format_magics_le {
@@ -36,16 +37,22 @@ pub enum Message {
     Solana(SolanaMessage),
     LeEcdsa(LeEcdsaMessage),
     LeUnsigned(LeUnsignedMessage),
+    #[cfg(feature = "full")]
     Json(ParsedPayload),
 }
 
 impl Message {
-    pub fn serialize(&self, mut writer: impl Write) -> anyhow::Result<()> {
+    pub fn serialize(
+        &self,
+        // `mut` is only used by the full-only `Json` arm.
+        #[cfg_attr(not(feature = "full"), allow(unused_mut))] mut writer: impl Write,
+    ) -> anyhow::Result<()> {
         match self {
             Message::Evm(message) => message.serialize(writer),
             Message::Solana(message) => message.serialize(writer),
             Message::LeEcdsa(message) => message.serialize(writer),
             Message::LeUnsigned(message) => message.serialize(writer),
+            #[cfg(feature = "full")]
             Message::Json(message) => {
                 writer.write_u32::<LE>(JSON_FORMAT_MAGIC)?;
                 serde_json::to_writer(writer, message)?;
@@ -57,6 +64,7 @@ impl Message {
     pub fn deserialize_slice(data: &[u8]) -> anyhow::Result<Self> {
         let magic = LE::read_u32(data.get(0..4).context("data too short")?);
         match magic {
+            #[cfg(feature = "full")]
             JSON_FORMAT_MAGIC => Ok(serde_json::from_slice::<ParsedPayload>(&data[4..])?.into()),
             EVM_FORMAT_MAGIC => Ok(EvmMessage::deserialize_slice(data)?.into()),
             SOLANA_FORMAT_MAGIC => Ok(SolanaMessage::deserialize_slice(data)?.into()),

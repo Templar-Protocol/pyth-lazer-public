@@ -6,24 +6,48 @@ description = "Pyth Lazer SDK - protocol types."
 license = "Apache-2.0"
 repository = "https://github.com/pyth-network/pyth-lazer-public"
 
+[features]
+# `full` (default) builds the entire crate. Without it (`--no-default-features`)
+# only the minimal wire-format subset is built: message + payload + their sibling
+# types (price, rate, time, market_session), excluding the
+# api/jrpc/hermes/publisher/protobuf layers.
+default = ["full"]
+full = [
+    "dep:chrono",
+    "dep:humantime",
+    "dep:humantime-serde",
+    "dep:itertools",
+    "dep:protobuf",
+    "dep:protobuf-json-mapping",
+    "dep:serde_json",
+    "dep:serde_with",
+]
+utoipa = ["dep:utoipa"]
+mry = ["dep:mry"]
+
 [dependencies]
+# Always required (slim + full).
 anyhow = { workspace = true }
 byteorder = { workspace = true }
-chrono = { workspace = true }
 derive_more = { version = "0.99", features = ["from", "into"] }
 hex = { workspace = true }
-humantime = "2.2.0"
-humantime-serde = { workspace = true }
-itertools = "0.13.0"
-mry = { workspace = true, features = ["serde"], optional = true }
-protobuf = { workspace = true }
-protobuf-json-mapping = { workspace = true }
 rust_decimal = "1.36.0"
 serde = { workspace = true, features = ["derive"] }
-serde_json = { workspace = true }
-serde_with = { workspace = true, features = ["hex"] }
 strum = { workspace = true }
 thiserror = "2.0.12"
+
+# Only required by the `full` feature (api/jrpc/hermes/publisher/protobuf layers).
+chrono = { workspace = true, optional = true }
+humantime = { version = "2.2.0", optional = true }
+humantime-serde = { workspace = true, optional = true }
+itertools = { version = "0.13.0", optional = true }
+protobuf = { workspace = true, optional = true }
+protobuf-json-mapping = { workspace = true, optional = true }
+serde_json = { workspace = true, optional = true }
+serde_with = { workspace = true, features = ["hex"], optional = true }
+
+# Optional integrations (orthogonal to slim/full).
+mry = { workspace = true, features = ["serde"], optional = true }
 utoipa = { workspace = true, optional = true }
 
 [dev-dependencies]

@@ -3,14 +3,15 @@ mod tests;
 
 use {
     anyhow::Context,
-    protobuf::{
-        well_known_types::{
-            duration::Duration as ProtobufDuration, timestamp::Timestamp as ProtobufTimestamp,
-        },
-        MessageField,
-    },
     serde::{Deserialize, Serialize},
     std::time::{Duration, SystemTime},
+};
+#[cfg(feature = "full")]
+use protobuf::{
+    well_known_types::{
+        duration::Duration as ProtobufDuration, timestamp::Timestamp as ProtobufTimestamp,
+    },
+    MessageField,
 };
 
 /// Unix timestamp with microsecond resolution.
@@ -186,6 +187,7 @@ impl TimestampUs {
     }
 }
 
+#[cfg(feature = "full")]
 impl TryFrom<ProtobufTimestamp> for TimestampUs {
     type Error = anyhow::Error;
 
@@ -195,6 +197,7 @@ impl TryFrom<ProtobufTimestamp> for TimestampUs {
     }
 }
 
+#[cfg(feature = "full")]
 impl TryFrom<&ProtobufTimestamp> for TimestampUs {
     type Error = anyhow::Error;
 
@@ -217,6 +220,7 @@ impl TryFrom<&ProtobufTimestamp> for TimestampUs {
     }
 }
 
+#[cfg(feature = "full")]
 impl From<TimestampUs> for ProtobufTimestamp {
     fn from(timestamp: TimestampUs) -> Self {
         // u64 to i64 after this division can never overflow because the value cannot be too big
@@ -230,6 +234,7 @@ impl From<TimestampUs> for ProtobufTimestamp {
     }
 }
 
+#[cfg(feature = "full")]
 impl From<TimestampUs> for MessageField<ProtobufTimestamp> {
     #[inline]
     fn from(value: TimestampUs) -> Self {
@@ -260,6 +265,7 @@ impl TryFrom<TimestampUs> for SystemTime {
     }
 }
 
+#[cfg(feature = "full")]
 impl TryFrom<&chrono::DateTime<chrono::Utc>> for TimestampUs {
     type Error = anyhow::Error;
 
@@ -269,6 +275,7 @@ impl TryFrom<&chrono::DateTime<chrono::Utc>> for TimestampUs {
     }
 }
 
+#[cfg(feature = "full")]
 impl TryFrom<chrono::DateTime<chrono::Utc>> for TimestampUs {
     type Error = anyhow::Error;
 
@@ -278,6 +285,7 @@ impl TryFrom<chrono::DateTime<chrono::Utc>> for TimestampUs {
     }
 }
 
+#[cfg(feature = "full")]
 impl TryFrom<TimestampUs> for chrono::DateTime<chrono::Utc> {
     type Error = anyhow::Error;
 
@@ -431,6 +439,7 @@ impl TryFrom<Duration> for DurationUs {
     }
 }
 
+#[cfg(feature = "full")]
 impl TryFrom<ProtobufDuration> for DurationUs {
     type Error = anyhow::Error;
 
@@ -440,6 +449,7 @@ impl TryFrom<ProtobufDuration> for DurationUs {
     }
 }
 
+#[cfg(feature = "full")]
 impl TryFrom<&ProtobufDuration> for DurationUs {
     type Error = anyhow::Error;
 
@@ -462,6 +472,7 @@ impl TryFrom<&ProtobufDuration> for DurationUs {
     }
 }
 
+#[cfg(feature = "full")]
 impl From<DurationUs> for ProtobufDuration {
     fn from(duration: DurationUs) -> Self {
         ProtobufDuration {
@@ -475,6 +486,7 @@ impl From<DurationUs> for ProtobufDuration {
     }
 }
 
+#[cfg(feature = "full")]
 pub mod duration_us_serde_humantime {
     use std::time::Duration;
 
@@ -546,6 +558,7 @@ impl TryFrom<DurationUs> for FixedRate {
     }
 }
 
+#[cfg(feature = "full")]
 impl TryFrom<&ProtobufDuration> for FixedRate {
     type Error = anyhow::Error;
 
@@ -555,6 +568,7 @@ impl TryFrom<&ProtobufDuration> for FixedRate {
     }
 }
 
+#[cfg(feature = "full")]
 impl TryFrom<ProtobufDuration> for FixedRate {
     type Error = anyhow::Error;
 
@@ -569,6 +583,7 @@ impl From<FixedRate> for DurationUs {
     }
 }
 
+#[cfg(feature = "full")]
 impl From<FixedRate> for ProtobufDuration {
     fn from(value: FixedRate) -> Self {
         value.rate.into()

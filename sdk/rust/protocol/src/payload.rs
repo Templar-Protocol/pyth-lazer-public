@@ -1,6 +1,6 @@
 use {
     crate::{
-        api::{MarketSession, ParsedFeedPayload},
+        market_session::MarketSession,
         price::Price,
         rate::Rate,
         time::{DurationUs, TimestampUs},
@@ -8,6 +8,8 @@ use {
     },
     anyhow::Context,
 };
+#[cfg(feature = "full")]
+use crate::api::ParsedFeedPayload;
 use {
     anyhow::bail,
     byteorder::{ByteOrder, ReadBytesExt, WriteBytesExt, BE, LE},
@@ -51,6 +53,7 @@ pub enum PayloadPropertyValue {
     FeedUpdateTimestamp(Option<TimestampUs>),
 }
 
+#[cfg(feature = "full")]
 impl TryFrom<(PriceFeedProperty, &ParsedFeedPayload)> for PayloadPropertyValue {
     type Error = anyhow::Error;
 
