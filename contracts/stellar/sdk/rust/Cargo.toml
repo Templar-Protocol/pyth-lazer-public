@@ -1,12 +1,12 @@
 [package]
 name = "pyth-lazer-stellar-sdk"
-version = "0.3.0"
+version = "0.4.0"
 edition = "2021"
 description = "Rust SDK for consuming Pyth Lazer price updates in Soroban (Stellar) contracts."
 license = "Apache-2.0"
-repository = "https://github.com/pyth-network/pyth-lazer"
+repository = "https://github.com/pyth-network/pyth-lazer-public"
 
-# Verbatim upstream 0.3.0 (crates.io), pinned to soroban-sdk 25 instead of 26.1.
+# Verbatim upstream 0.4.0 (crates.io), pinned to soroban-sdk 25 instead of 26.1.
 # Standalone on purpose: the sibling contracts workspace pins soroban-sdk 22.
 [workspace]
 
